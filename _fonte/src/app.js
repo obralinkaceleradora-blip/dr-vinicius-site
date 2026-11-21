@@ -71,13 +71,6 @@
   /* marca-texto, contador e dica do comparador: rodam uma vez quando o elemento aparece */
   once(all('.mark'), function(el){ el.classList.add('on'); }, .6);
   if(!reduce.matches){
-    once(all('[data-count]'), function(el){
-      /* sobe de 1 em 1, desacelerando no fim (~3s no total) */
-      var end = +el.dataset.count, n = 0;
-      el.textContent = '0';
-      function tick(){ n++; el.textContent = n; if(n < end) setTimeout(tick, 120 + Math.pow(n / end, 3) * 380); }
-      setTimeout(tick, 500);
-    });
     once(all('.ba'), function(box){
       var t0 = null, keys = [[0,50],[.35,30],[.7,68],[1,50]];
       function at(k){ for(var i = 1; i < keys.length; i++){ if(k <= keys[i][0]){ var a = keys[i-1], b = keys[i], u = (k - a[0]) / (b[0] - a[0]); u = u < .5 ? 2*u*u : 1 - Math.pow(-2*u + 2, 2) / 2; return a[1] + (b[1] - a[1]) * u; } } return 50; }
@@ -85,6 +78,9 @@
       setTimeout(function(){ requestAnimationFrame(step); }, 300);
     }, .6);
   }
+
+  /* botão de pausa da faixa de diferenciais */
+  all('.ticker-toggle').forEach(function(b){ b.addEventListener('click', function(){ var t = b.closest('.ticker'), on = t.classList.toggle('paused'); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Retomar a faixa de diferenciais' : 'Pausar a faixa de diferenciais'); }); });
 
   /* celular: dúvidas começam com 4 perguntas e um botão para ver as outras */
   (function(){
@@ -112,8 +108,7 @@
     all('main .btn').forEach(function(b){ if(b !== hero) io.observe(b); });
   })();
 
-  /* celular: galeria do laboratório, uma foto por vez, com bolinhas e rolagem automática
-     (pausa quando a pessoa toca e quando a galeria sai da tela) */
+  /* celular: galeria do laboratório, uma foto por vez, com bolinhas */
   (function(){
     var g = doc.querySelector('#diferencial .gallery');
     if(!g) return;
@@ -125,25 +120,5 @@
     var raf = 0;
     function paint(){ raf = 0; var c = current(); all('i', dots).forEach(function(d, k){ d.classList.toggle('on', k === c); }); }
     g.addEventListener('scroll', function(){ if(!raf) raf = requestAnimationFrame(paint); }, {passive:true}); paint();
-    var inView = !hasIO, pausedUntil = 0;
-    if(hasIO) new IntersectionObserver(function(es){ inView = es[0].isIntersecting; }, {threshold:.35}).observe(g);
-    ['pointerdown','touchstart','wheel','keydown'].forEach(function(ev){ g.addEventListener(ev, function(){ pausedUntil = Date.now() + 6000; }, {passive:true}); });
-    /* animação própria: no Safari do iPhone, scrollTo suave dentro de um carrossel com snap às vezes não anda */
-    function glide(to){
-      var from = g.scrollLeft, t0 = null, dur = 650;
-      if(Math.abs(to - from) < 2) return;
-      g.style.scrollSnapType = 'none';
-      function step(t){
-        t0 = t0 || t; var k = Math.min(1, (t - t0) / dur), e = k < .5 ? 4*k*k*k : 1 - Math.pow(-2*k + 2, 3) / 2;
-        g.scrollLeft = from + (to - from) * e;
-        if(k < 1 && Date.now() >= pausedUntil) requestAnimationFrame(step); else g.style.scrollSnapType = '';
-      }
-      requestAnimationFrame(step);
-    }
-    setInterval(function(){
-      if(!phone.matches || reduce.matches || !inView || doc.hidden || Date.now() < pausedUntil) return;
-      var list = shown(), c = current(), atEnd = c >= list.length - 1;
-      glide(atEnd ? 0 : list[c + 1].offsetLeft - list[0].offsetLeft);
-    }, 2800);
   })();
 })();

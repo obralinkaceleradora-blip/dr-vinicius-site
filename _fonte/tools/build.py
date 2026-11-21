@@ -70,18 +70,20 @@ FONTS_LOCAL = (f'<link rel="preload" as="font" type="font/woff2" href="{FONT_FIL
   f'@font-face{{font-family:"Instrument Serif";src:url({FONT_FILES["instrument-italic"]}) format("woff2");font-weight:400;font-style:italic;font-display:swap}}'
   '</style>')
 FONTS = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@1&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap">'
-TITLE = 'Implantes, Próteses e Lentes em Itajaí | Dr. Vinícius Trierweiler'
-DESC = 'Recupere a confiança no seu sorriso. Implantes, próteses, lentes de contato dental e clareamento em Itajaí, SC, com dentista e técnico em prótese há 10 anos. Avaliação gratuita.'
+TITLE = 'Dr. Vinícius Trierweiler | Dentista em Itajaí – Implantes e Próteses'
+OG_TITLE = 'Dr. Vinícius Trierweiler | Dentista em Itajaí'
+OG_DESC = 'Implantes, próteses, lentes e clareamento com laboratório próprio. Avaliação gratuita no bairro Cordeiros, Itajaí.'
+DESC = 'Implantes, próteses, lentes e clareamento em Itajaí com o Dr. Vinícius Trierweiler, cirurgião-dentista e técnico em prótese com laboratório próprio. Avaliação gratuita pelo WhatsApp.'
 
 schema = {
   "@context": "https://schema.org", "@type": "Dentist",
-  "name": "Dr. Vinícius Trierweiler", "description": DESC, "url": CFG['dominio'],
+  "name": "Dr. Vinícius Trierweiler – Cirurgião-dentista", "description": "Implantes, próteses, lentes de contato dental e clareamento em Itajaí, com laboratório de prótese próprio.", "url": CFG['dominio'],
   "telephone": "+55 47 99971-4094", "image": CFG['dominio'] + IMG['og']['file'],
   "address": {"@type": "PostalAddress", "streetAddress": "Rua Luiz da Silva, 199", "addressLocality": "Itajaí",
               "addressRegion": "SC", "postalCode": "88311-190", "addressCountry": "BR"},
   "areaServed": "Itajaí, SC",
   "hasMap": "https://www.google.com/maps/search/?api=1&query=Rua+Luiz+da+Silva+199+Cordeiros+Itaja%C3%AD+SC",
-  "medicalSpecialty": "Dentistry",
+  "medicalSpecialty": ["Prosthodontic", "Dentistry"],
   "founder": {"@type": "Person", "name": "Vinícius Gregório Trierweiler", "jobTitle": "Cirurgião-dentista", "identifier": "CRO-SC 24848"},
 }
 # dúvidas frequentes também vão como dados estruturados
@@ -117,7 +119,7 @@ prod = f'''<!doctype html>
 {ICONS}
 <meta property="og:type" content="website"><meta property="og:locale" content="pt_BR"><meta property="og:url" content="{CFG['dominio']}"><meta property="og:site_name" content="Dr. Vinícius Trierweiler">
 <meta name="twitter:card" content="summary_large_image">
-<meta property="og:title" content="{TITLE}"><meta property="og:description" content="{DESC}">
+<meta property="og:title" content="{OG_TITLE}"><meta property="og:description" content="{OG_DESC}">
 <meta property="og:image" content="{CFG['dominio']}{IMG['og']['file']}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <link rel="preload" as="image" href="{IMG['retrato']['file']}" imagesrcset="{IMG['retrato-m']['file']} {IMG['retrato-m']['w']}w, {IMG['retrato']['file']} {IMG['retrato']['w']}w" imagesizes="{SIZES['retrato']}" fetchpriority="high">
 {FONTS_LOCAL}
@@ -138,7 +140,7 @@ prod = f'''<!doctype html>
 for f in (base/'site'/'img').iterdir():
     if f.name not in prod: f.unlink()
 
-art = f'''<title>Dr. Vinícius Trierweiler</title>
+art = f'''<title>{TITLE}</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 {FONTS}
 <style>{css}</style>
