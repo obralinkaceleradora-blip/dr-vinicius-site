@@ -141,6 +141,13 @@ for f in (base/'site'/'img').iterdir():
     if f.name not in prod: f.unlink()
 
 art = f'''<title>{TITLE}</title>
+<meta name="description" content="{DESC}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="{OG_TITLE}">
+<meta property="og:description" content="{OG_DESC}">
+<meta name="theme-color" content="#ffffff">
+<script type="application/ld+json">{json.dumps({k: v for k, v in schema.items() if k not in ('url', 'image', 'hasMap', 'founder')}, ensure_ascii=False)}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 {FONTS}
 <style>{css}</style>
