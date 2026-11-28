@@ -17,8 +17,17 @@ from PIL import ImageDraw
 def tarja(im, box):
     # cobre os olhos (no PDF a tarja era um objeto separado e nao vem na imagem extraida)
     ImageDraw.Draw(im).rectangle(box, fill=(0,0,0)); return im
-jobs['caso4-antes'] = tarja(src('039'), TARJA['039']); jobs['caso4-depois'] = tarja(src('040'), TARJA['040'])
-jobs['paciente-5'] = tarja(src('041'), TARJA['041']); jobs['paciente-6'] = src('238')
+def foto(nome, box, olhos, lado=640):
+    # recorta, redimensiona e cobre os olhos (olhos em fração do recorte: x0, y0, x1, y1)
+    im = Image.open(raw/nome).convert('RGB').crop(box)
+    im = im.resize((lado, round(lado*im.height/im.width)), Image.LANCZOS)
+    w, h = im.size
+    ImageDraw.Draw(im).rectangle((int(olhos[0]*w), int(olhos[1]*h), int(olhos[2]*w), int(olhos[3]*h)), fill=(0,0,0))
+    return im
+# antes e depois do caso 3: mesmo enquadramento (olhos a 40% e mesma escala de rosto)
+jobs['caso4-antes'] = foto('caso5-antes.jpg', (40,280,800,1040), (.19,.355,.80,.455))
+jobs['caso4-depois'] = foto('caso5-depois.jpg', (189,468,1553,1832), (.19,.355,.80,.455))
+jobs['paciente-5'] = foto('sorriso-1.jpg', (0,250,720,1150), (.15,.29,.86,.37)); jobs['paciente-6'] = foto('sorriso-2.jpg', (170,470,570,970), (.24,.32,.74,.405))
 jobs['vinicius-lab'] = Image.open(raw/'vinicius-lab2.jpg').convert('RGB').crop((40, 110, 1186, 1890))  # ele + maçarico + chama, sem teto e sem bancada sobrando  # foto nova no laboratório (já desespelhada)
 jobs['vinicius'] = src('001')
 pick = {'hero':'084','protocolo':'063','total':'085','ppr':'129','placa':'140',
